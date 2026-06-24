@@ -93,7 +93,7 @@ const useAuthStore = create((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
-      const response = await api.post("/auth/me", data);
+      const response = await api.patch("/auth/me", data);
 
       set({ user: response.data, isLoading: false });
       localStorage.setItem("user", JSON.stringify(response.data));

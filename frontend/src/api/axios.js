@@ -58,6 +58,7 @@ api.interceptors.response.use(
     }
     toast.error(message);
 
+    error.message = message;
     return Promise.reject(error);
   },
 );
