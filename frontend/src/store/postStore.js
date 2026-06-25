@@ -144,7 +144,7 @@ const usePostStore = create((set, get) => ({
   likePost: async (id) => {
     try {
       const response = await api.post(`/posts/${id}/like`);
-      const { liked, likeCount } = response;
+      const { liked, likeCount } = response.data;
 
       const user = JSON.parse(localStorage.getItem("user") || "null");
 

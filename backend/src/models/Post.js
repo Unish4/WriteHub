@@ -110,7 +110,10 @@ postSchema.virtual("commentCount", {
   count: true,
 });
 postSchema.pre("save", function () {
-  if (this.isModified("title") && this.status === "published") {
+  if (
+    this.status === "published" &&
+    (this.isModified("title") || this.isModified("status") || !this.slug)
+  ) {
     this.slug = this.title
       .toLowerCase()
       .replace(/[^\w\s-]/g, "")
@@ -118,7 +121,6 @@ postSchema.pre("save", function () {
       .replace(/-+/g, "-")
       .trim();
   }
-
   if (!this.excerpt && this.isModified("content")) {
     const plainText = this.content.replace(/<[^>]*>/g, "");
     this.excerpt = plainText.substring(0, 250).trim();

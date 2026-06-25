@@ -19,6 +19,7 @@ export default function EditPost() {
   useEffect(() => {
     const loadPost = async () => {
       try {
+        setError(null);
         setPageLoading(true);
         await fetchPost(id);
       } catch (err) {
@@ -29,7 +30,6 @@ export default function EditPost() {
     };
     loadPost();
   }, [id, fetchPost]);
-
   const handleUpdatePost = async (postData) => {
     try {
       await updatePost(id, postData);

@@ -30,7 +30,9 @@ export const getPosts = async (req, res, next) => {
 
 export const getMyPosts = async (req, res, next) => {
   try {
-    const posts = await Post.find({ author: req.user._id }).sort({ createdAt: -1 });
+    const posts = await Post.find({ author: req.user._id }).sort({
+      createdAt: -1,
+    });
 
     res.status(200).json({
       success: true,
@@ -45,9 +47,8 @@ export const getMyPosts = async (req, res, next) => {
 export const getPost = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id)
-      .populate("author", "name avatar bio email")
+      .populate("author", "name avatar bio")
       .populate("likes", "name avatar");
-
     if (!post) {
       return res.status(404).json({
         success: false,
@@ -67,7 +68,7 @@ export const getPost = async (req, res, next) => {
     if (post.status === "published") {
       if (!req.user || post.author._id.toString() !== req.user._id.toString()) {
         post.viewCount += 1;
-        await post.save({ validateBeforeSave: false });
+        +(await Post.updateOne({ _id: post._id }, { $inc: { viewCount: 1 } }));
       }
     }
     res.status(200).json({
