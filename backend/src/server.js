@@ -6,6 +6,7 @@ import helmet from "helmet";
 
 //Import routes
 import authRoutes from "./routes/authRoutes.js";
+import postRoutes from "./routes/postRoutes.js";
 
 const app = express();
 const PORT = ENV.PORT || 3000;
@@ -61,6 +62,16 @@ app.get("/", (req, res) => {
         login: "POST /api/auth/login",
         profile: "GET /api/auth/me",
       },
+      posts: {
+        getAll: "GET /api/posts",
+        getOne: "GET /api/posts/:id",
+        getMyPosts: "GET /api/posts/me",
+        create: "POST /api/posts",
+        update: "PUT /api/posts/:id",
+        delete: "DELETE /api/posts/:id",
+        status: "PATCH /api/posts/:id/status",
+        like: "POST /api/posts/:id/like",
+      },
     },
   });
 });
@@ -76,6 +87,7 @@ app.get("/health", (req, res) => {
 
 // API Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/posts", postRoutes);
 
 // 404 handler (must be after all valid routes)
 app.use(notFound);

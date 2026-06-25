@@ -1,17 +1,14 @@
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-
-// Layout
 import Layout from "./components/layout/Layout";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
-// Pages
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import CreatePost from "./pages/CreatePost";
+import EditPost from "./pages/EditPost";
 import NotFound from "./pages/NotFound";
-
-// Protected Route Component
-import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 export default function App() {
   return (
@@ -26,30 +23,32 @@ export default function App() {
             color: "#fff",
             fontSize: "14px",
           },
-          success: {
-            style: { background: "#065f46" },
-          },
-          error: {
-            style: { background: "#991b1b" },
-          },
         }}
       />
 
       <Routes>
         <Route element={<Layout />}>
-          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Protected Routes - will add later */}
-          {/* <Route path="/create-post" element={
-                        <ProtectedRoute>
-                            <CreatePost />
-                        </ProtectedRoute>
-                    } /> */}
+          <Route
+            path="/create-post"
+            element={
+              <ProtectedRoute>
+                <CreatePost />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/edit-post/:id"
+            element={
+              <ProtectedRoute>
+                <EditPost />
+              </ProtectedRoute>
+            }
+          />
 
-          {/* 404 - Must be last */}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
