@@ -8,7 +8,9 @@ export const aj = arcjet({
 
   rules: [
     // Shield: Basic protection against common attacks
-    shield({ mode: "LIVE" }),
+    shield({
+      mode: ENV.NODE_ENV === "development" ? "DRY_RUN" : "LIVE",
+    }),
 
     // Detect and block automated bots
     detectBot({

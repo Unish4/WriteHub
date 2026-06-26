@@ -87,6 +87,13 @@ const postSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    viewedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true,
@@ -109,6 +116,7 @@ postSchema.virtual("commentCount", {
   foreignField: "post",
   count: true,
 });
+
 postSchema.pre("save", function () {
   if (
     this.status === "published" &&
