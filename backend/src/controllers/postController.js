@@ -1,5 +1,4 @@
 import Post from "../models/Post.js";
-import User from "../models/User.js";
 
 export const getPosts = async (req, res, next) => {
   try {
@@ -15,6 +14,7 @@ export const getPosts = async (req, res, next) => {
 
     const posts = await Post.find(query)
       .populate("author", "name author")
+      .populate("commentCount")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -48,7 +48,9 @@ export const getPost = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id)
       .populate("author", "name avatar bio")
-      .populate("likes", "name avatar");
+      .populate("likes", "name avatar")
+      .populate("commentCount");
+
     if (!post) {
       return res.status(404).json({
         success: false,
@@ -66,11 +68,34 @@ export const getPost = async (req, res, next) => {
     }
 
     if (post.status === "published") {
-      if (!req.user || post.author._id.toString() !== req.user._id.toString()) {
-        post.viewCount += 1;
-        +(await Post.updateOne({ _id: post._id }, { $inc: { viewCount: 1 } }));
+      // Only increment view count if viewer is not the author and hasn't viewed before
+      if (req.user && post.author._id.toString() !== req.user._id.toString()) {
+        // Check if user has already viewed this post
+        const hasViewed = post.viewedBy?.some(
+          (userId) => userId.toString() === req.user._id.toString(),
+        );
+
+        if (!hasViewed) {
+          // Add user to viewedBy and increment view count
+          const updateResult = await Post.updateOne(
+            { _id: post._id, viewedBy: { $ne: req.user._id } },
+            {
+              $inc: { viewCount: 1 },
+              $addToSet: { viewedBy: req.user._id },
+            },
+          );
+          if (updateResult.modifiedCount > 0) {
+            post.viewCount += 1;
+            post.viewedBy.push(req.user._id);
+          }
+        }
+      } else if (!req.user) {
+        // For non-authenticated users, we could use IP-based tracking
+        // For now, we won't increment to avoid spam
+        // Alternatively, you could implement session-based tracking
       }
     }
+
     res.status(200).json({
       success: true,
       data: post,

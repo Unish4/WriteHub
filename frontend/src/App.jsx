@@ -9,6 +9,8 @@ import Register from "./pages/Register";
 import CreatePost from "./pages/CreatePost";
 import EditPost from "./pages/EditPost";
 import NotFound from "./pages/NotFound";
+import PostDetail from './pages/PostDetail'
+
 
 export default function App() {
   return (
@@ -31,6 +33,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/post/:id" element={<PostDetail />} />
+
 
           <Route
             path="/create-post"

@@ -6,6 +6,7 @@ export const arcjetProtect = async (req, res, next) => {
 
     // If Arcjet denies the request
     if (decision.isDenied()) {
+      console.log("Arcjet denied request. Reason:", decision.reason);
       // Check if it's a rate limit
       if (decision.reason.isRateLimit()) {
         return res.status(429).json({

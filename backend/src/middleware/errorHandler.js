@@ -3,7 +3,8 @@ import { ENV } from "../config/env.js";
 export const errorHandler = (err, req, res, next) => {
   console.error("Error:", err.message || err);
 
-  let statusCode = err.statusCode || 500;
+  let statusCode =
+    err.statusCode ?? (res.statusCode >= 400 ? res.statusCode : 500);
   let message = err.message || "Internal Server Error";
 
   if (err.name === "ValidationError") {
@@ -33,6 +34,7 @@ export const errorHandler = (err, req, res, next) => {
 
 export const notFound = (req, res, next) => {
   const error = new Error(`Not Found - ${req.originalUrl}`);
+  error.statusCode = 404;
   res.status(404);
   next(error);
 };

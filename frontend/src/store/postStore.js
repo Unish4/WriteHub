@@ -15,7 +15,7 @@ const usePostStore = create((set, get) => ({
       const response = await api.get("/posts", { params });
 
       set({
-        posts: response.data,
+        posts: response.data || [],
         isLoading: false,
       });
     } catch (error) {
@@ -33,7 +33,7 @@ const usePostStore = create((set, get) => ({
       const response = await api.get("/posts/me");
 
       set({
-        myPosts: response.data,
+        myPosts: response.data || [],
         isLoading: false,
       });
     } catch (error) {
@@ -50,11 +50,11 @@ const usePostStore = create((set, get) => ({
     try {
       const response = await api.get(`/posts/${id}`);
       set({
-        currentPost: response.data,
+        currentPost: response.data || null,
         isLoading: false,
       });
 
-      return response.data;
+      return response.data || null;
     } catch (error) {
       set({
         error: error.response?.data?.error || "Failed to fetch post",
@@ -69,15 +69,15 @@ const usePostStore = create((set, get) => ({
 
     try {
       const response = await api.post("/posts", postData);
-      const newPost = response.data;
+      const newPost = response.data || null;
 
       set((state) => ({
         posts:
-          newPost.status === "published"
+          newPost?.status === "published"
             ? [newPost, ...state.posts]
             : state.posts,
 
-        myPosts: [newPost, ...state.myPosts],
+        myPosts: newPost ? [newPost, ...state.myPosts] : state.myPosts,
         isLoading: false,
       }));
       return newPost;
@@ -94,7 +94,7 @@ const usePostStore = create((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await api.put(`/posts/${id}`, postData);
-      const updatedPost = response.data;
+      const updatedPost = response.data || null;
 
       set((state) => ({
         posts: state.posts.map((post) =>
@@ -144,8 +144,13 @@ const usePostStore = create((set, get) => ({
   likePost: async (id) => {
     try {
       const response = await api.post(`/posts/${id}/like`);
-      const { liked, likeCount } = response.data;
 
+      // Axios interceptor already returns response.data, so response is the data
+      const liked = response.liked;
+      const likeCount = response.likeCount ?? response.likes?.length;
+      if (typeof liked !== "boolean" || typeof likeCount !== "number") {
+        throw new Error("Invalid like response");
+      }
       const user = JSON.parse(localStorage.getItem("user") || "null");
 
       set((state) => {
@@ -174,14 +179,19 @@ const usePostStore = create((set, get) => ({
               : state.currentPost,
         };
       });
+
+      return { liked, likeCount };
     } catch (error) {
       console.error("Failed to like post:", error);
+      throw error;
     }
   },
 
   clearError: () => set({ error: null }),
 
   clearCurrentPost: () => set({ currentPost: null }),
+
+  setCurrentPost: (post) => set({ currentPost: post }),
 }));
 
 export default usePostStore;

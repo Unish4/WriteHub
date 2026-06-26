@@ -20,7 +20,13 @@ const Header = () => {
         {/* Logo */}
         <Link to={"/"} className="flex items-center gap-2">
           <div className="w-8 h-8 flex items-center justify-center">
-            <span>w</span>
+            <img
+              src="/logo.png"
+              alt="WriteHub logo"
+              className="w-full h-full object-contain"
+              width="32"
+              height="32"
+            />{" "}
           </div>
           <span className="text-xl font-bold text-gray-900">WriteHub</span>
         </Link>

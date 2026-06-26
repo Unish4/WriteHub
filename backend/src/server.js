@@ -7,9 +7,21 @@ import helmet from "helmet";
 //Import routes
 import authRoutes from "./routes/authRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
+import commentRoutes from "./routes/commentRoutes.js";
 
 const app = express();
 const PORT = ENV.PORT || 3000;
+
+// Clean trailing newlines/whitespaces from URL
+app.use((req, res, next) => {
+  if (req.url) {
+    const cleanUrl = req.url.replace(/(?:%0[aAdD]|[\r\n\s])+$/, "");
+    if (cleanUrl !== req.url) {
+      req.url = cleanUrl;
+    }
+  }
+  next();
+});
 
 app.use(helmet());
 
@@ -72,6 +84,12 @@ app.get("/", (req, res) => {
         status: "PATCH /api/posts/:id/status",
         like: "POST /api/posts/:id/like",
       },
+      comments: {
+        getForPost: "GET /api/posts/:postId/comments",
+        create: "POST /api/posts/:postId/comments",
+        update: "PUT /api/comments/:id",
+        delete: "DELETE /api/comments/:id",
+      },
     },
   });
 });
@@ -88,6 +106,7 @@ app.get("/health", (req, res) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api", commentRoutes);
 
 // 404 handler (must be after all valid routes)
 app.use(notFound);
