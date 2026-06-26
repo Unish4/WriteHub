@@ -3,7 +3,8 @@ import { ENV } from "../config/env.js";
 export const errorHandler = (err, req, res, next) => {
   console.error("Error:", err.message || err);
 
-  let statusCode = err.statusCode || (res.statusCode !== 200 ? res.statusCode : 500);
+  let statusCode =
+    err.statusCode ?? (res.statusCode >= 400 ? res.statusCode : 500);
   let message = err.message || "Internal Server Error";
 
   if (err.name === "ValidationError") {

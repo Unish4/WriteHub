@@ -14,7 +14,7 @@ export const getPosts = async (req, res, next) => {
 
     const posts = await Post.find(query)
       .populate("author", "name author")
-      .populate('commentCount')
+      .populate("commentCount")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -72,20 +72,22 @@ export const getPost = async (req, res, next) => {
       if (req.user && post.author._id.toString() !== req.user._id.toString()) {
         // Check if user has already viewed this post
         const hasViewed = post.viewedBy?.some(
-          (userId) => userId.toString() === req.user._id.toString()
+          (userId) => userId.toString() === req.user._id.toString(),
         );
 
         if (!hasViewed) {
           // Add user to viewedBy and increment view count
-          await Post.updateOne(
-            { _id: post._id },
+          const updateResult = await Post.updateOne(
+            { _id: post._id, viewedBy: { $ne: req.user._id } },
             {
               $inc: { viewCount: 1 },
-              $push: { viewedBy: req.user._id },
-            }
+              $addToSet: { viewedBy: req.user._id },
+            },
           );
-          post.viewCount += 1;
-          post.viewedBy.push(req.user._id);
+          if (updateResult.modifiedCount > 0) {
+            post.viewCount += 1;
+            post.viewedBy.push(req.user._id);
+          }
         }
       } else if (!req.user) {
         // For non-authenticated users, we could use IP-based tracking

@@ -40,13 +40,11 @@ export default function PostDetail() {
         // Check if post exists in posts array or currentPost
         const store = usePostStore.getState();
         const postInPosts = store.posts.find((p) => p._id === id);
-        if (!store.currentPost && postInPosts) {
-          // Use post from posts array if available
+        if (postInPosts) {
+          // Show cached data immediately, then hydrate from detail endpoint.
           store.setCurrentPost(postInPosts);
-        } else if (!store.currentPost || store.currentPost._id !== id) {
-          // Only fetch if not already loaded
-          await store.fetchPost(id);
         }
+        await store.fetchPost(id);
       } catch (err) {
         console.error("Failed to load post:", err);
       } finally {
@@ -228,20 +226,16 @@ export default function PostDetail() {
           )}
         </div>
 
+        {/* FIX: Added optional chaining to prevent crashes if content is undefined */}
         <div className="prose prose-lg max-w-none mb-8">
-          {/* FIX: Added optional chaining to prevent crashes if content is undefined */}
-          {currentPost.content?.includes("<") ? (
-            <div dangerouslySetInnerHTML={{ __html: currentPost.content }} />
-          ) : (
-            currentPost.content?.split("\n").map((paragraph, idx) => (
-              <p
-                key={idx}
-                className="mb-4 text-gray-700 leading-relaxed text-lg"
-              >
-                {paragraph}
-              </p>
-            ))
-          )}
+          {(currentPost.content || "").split("\n").map((paragraph, idx) => (
+            <p key={idx} className="mb-4 text-gray-700 leading-relaxed text-lg">
+              {paragraph}
+            </p>
+          ))}{" "}
+          <p key={idx} className="mb-4 text-gray-700 leading-relaxed text-lg">
+            {paragraph}
+          </p>
         </div>
 
         {currentPost.tags && currentPost.tags.length > 0 && (
@@ -268,9 +262,7 @@ export default function PostDetail() {
                   : "text-gray-500 hover:text-red-500"
               }`}
             >
-              <Heart
-                className={`w-6 h-6 ${isLiked ? "fill-current" : ""}`}
-              />
+              <Heart className={`w-6 h-6 ${isLiked ? "fill-current" : ""}`} />
               <span className="font-medium">
                 {currentPost.likeCount || currentPost.likes?.length || 0}
               </span>

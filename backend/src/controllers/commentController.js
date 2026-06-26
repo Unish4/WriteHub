@@ -14,11 +14,13 @@ export const getComments = async (req, res, next) => {
       });
     }
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, Number.parseInt(req.query.limit, 10) || 10),
+    );
 
     const comments = await Comment.getByPost(postId, { page, limit });
-
     const total = await Comment.countByPost(postId);
 
     res.status(200).json({
@@ -174,10 +176,9 @@ export const deleteComment = async (req, res, next) => {
       });
     }
 
-    const isCommentAuthor =
-      comment.author.toString() === req.user._id.toString();
-    const isPostAuthor =
-      comment.post.author.toString() === req.user._id.toString();
+    const requesterId = req.user._id.toString();
+    const isCommentAuthor = comment.author.toString() === requesterId;
+    const isPostAuthor = comment.post?.author?.toString() === requesterId;
     const isAdmin = req.user.role === "admin";
 
     if (!isCommentAuthor && !isPostAuthor && !isAdmin) {
@@ -188,7 +189,6 @@ export const deleteComment = async (req, res, next) => {
     }
 
     await Comment.findByIdAndDelete(req.params.id);
-
     let message = "Comment deleted successfully";
     if (isPostAuthor && !isCommentAuthor) {
       message = "Comment removed by post author";

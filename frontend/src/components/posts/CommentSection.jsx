@@ -34,7 +34,7 @@ export default function CommentSection({ postId, postAuthorId }) {
       const response = await api.post(`/posts/${postId}/comments`, { text });
       const newComment = response.data || null;
       if (newComment) {
-        setComments([newComment, ...comments]);
+        setComments((prev) => [newComment, ...prev]);
         toast.success("Comment added successfully");
       }
     } catch (error) {
@@ -51,8 +51,8 @@ export default function CommentSection({ postId, postAuthorId }) {
       });
       const updatedComment = response.data || null;
       if (updatedComment) {
-        setComments(
-          comments.map((comment) =>
+        setComments((prev) =>
+          prev.map((comment) =>
             comment._id === commentId ? updatedComment : comment,
           ),
         );
@@ -68,7 +68,9 @@ export default function CommentSection({ postId, postAuthorId }) {
   const handleDeleteComment = async (commentId) => {
     try {
       await api.delete(`/comments/${commentId}`);
-      setComments(comments.filter((comment) => comment._id !== commentId));
+      setComments((prev) =>
+        prev.filter((comment) => comment._id !== commentId),
+      );
       toast.success("Comment deleted successfully");
     } catch (error) {
       console.error("Failed to delete comment:", error);

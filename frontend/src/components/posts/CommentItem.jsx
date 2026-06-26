@@ -41,9 +41,13 @@ export default function CommentItem({
     setEditText(comment.text);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (window.confirm("Delete this comment?")) {
-      onDelete(comment._id);
+      try {
+        await onDelete(comment._id);
+      } catch {
+        // toast is already handled upstream
+      }
     }
   };
 
@@ -145,7 +149,7 @@ export default function CommentItem({
         </div>
 
         {!isEditing && (
-          <div className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
             {isCommentAuthor && (
               <button
                 onClick={() => {
@@ -154,6 +158,7 @@ export default function CommentItem({
                 }}
                 className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                 title="Edit comment"
+                aria-label="Edit comment"
               >
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
@@ -161,6 +166,11 @@ export default function CommentItem({
             {canDelete && (
               <button
                 onClick={handleDelete}
+                aria-label={
+                  isPostAuthor && !isCommentAuthor
+                    ? "Remove comment as post author"
+                    : "Delete comment"
+                }
                 className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                 title={
                   isPostAuthor && !isCommentAuthor

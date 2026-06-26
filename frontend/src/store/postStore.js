@@ -146,9 +146,11 @@ const usePostStore = create((set, get) => ({
       const response = await api.post(`/posts/${id}/like`);
 
       // Axios interceptor already returns response.data, so response is the data
-      const liked = response.liked !== undefined ? response.liked : !response.liked;
-      const likeCount = response.likeCount !== undefined ? response.likeCount : response.likes?.length;
-
+      const liked = response.liked;
+      const likeCount = response.likeCount ?? response.likes?.length;
+      if (typeof liked !== "boolean" || typeof likeCount !== "number") {
+        throw new Error("Invalid like response");
+      }
       const user = JSON.parse(localStorage.getItem("user") || "null");
 
       set((state) => {
